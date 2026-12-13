@@ -170,13 +170,85 @@ function normalize(params: unknown[] = []) {
   );
 }
 
-async function binding(): Promise<D1Binding> {
-  const { env } = await getCloudflareContext({ async: true });
-  const db = (env as { DB?: D1Binding }).DB;
-  if (!db) {
-    throw new Error("The D1 database binding (DB) is not configured for this environment.");
+/* Hosts without a D1 binding (for example Vercel) can reach the same database
+   over the Cloudflare REST API. Set these three variables there:
+   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_D1_TOKEN. */
+function httpBinding(): D1Binding | null {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const databaseId = process.env.CLOUDFLARE_D1_DATABASE_ID;
+  const token = process.env.CLOUDFLARE_D1_TOKEN ?? process.env.CLOUDFLARE_API_TOKEN;
+  if (!accountId || !databaseId || !token) return null;
+
+  const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/d1/database/${databaseId}/query`;
+
+  async function post<T>(queries: SqlStatement[]): Promise<D1Result<T>[]> {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ batch: queries.map((q) => ({ sql: q.sql, params: normalize(q.params ?? []) })) }),
+      cache: "no-store",
+    });
+    const payload = (await res.json().catch(() => null)) as
+      | { success?: boolean; result?: D1Result<T>[]; errors?: { message?: string }[] }
+      | null;
+    if (!res.ok || !payload?.success) {
+      const reason = payload?.errors?.[0]?.message ?? `D1 HTTP request failed (${res.status}).`;
+      throw new Error(reason);
+    }
+    return payload.result ?? [];
   }
-  return db;
+
+  type HttpStatement = D1Statement & { sql: string; params: unknown[] };
+
+  function statement(sql: string, params: unknown[] = []): HttpStatement {
+    return {
+      sql,
+      params,
+      bind(...values: unknown[]) {
+        return statement(sql, values);
+      },
+      async all<R = Record<string, unknown>>() {
+        const [result] = await post<R>([{ sql, params }]);
+        return result ?? { results: [], success: true };
+      },
+      async run() {
+        const [result] = await post<unknown>([{ sql, params }]);
+        return result ?? { success: true };
+      },
+    };
+  }
+
+  return {
+    prepare(sql: string) {
+      return statement(sql);
+    },
+    async batch(statements: D1Statement[]) {
+      return post(
+        statements.map((s) => {
+          const http = s as HttpStatement;
+          return { sql: String(http.sql ?? ""), params: http.params ?? [] };
+        })
+      );
+    },
+    async exec(sql: string) {
+      await post([{ sql }]);
+    },
+  };
+}
+
+async function binding(): Promise<D1Binding> {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    const db = (env as { DB?: D1Binding }).DB;
+    if (db) return db;
+  } catch {
+    // Not running inside Cloudflare — fall through to the HTTP database.
+  }
+  const remote = httpBinding();
+  if (remote) return remote;
+  throw new Error(
+    "No database is configured. Set CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_DATABASE_ID and CLOUDFLARE_D1_TOKEN."
+  );
 }
 
 /** Direct D1 access without the one-time schema bootstrap. */
