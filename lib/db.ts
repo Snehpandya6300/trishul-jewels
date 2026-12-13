@@ -295,10 +295,10 @@ export const rawDb: RawDb = {
 export const DEFAULT_SETTINGS = {
   businessName: "Trishul Jewels",
   tagline: "925 Silver & Imitation Jewellery",
-  ownerName: "",
+  ownerName: "Sneh Pandya",
   phone: "",
-  email: "",
-  address: "",
+  email: "snehbeta@gmail.com",
+  address: "Ahmedabad, Gujarat",
   gstin: "",
   currency: "INR",
   gstPct: 3,
@@ -317,6 +317,11 @@ export const DEFAULT_SETTINGS = {
     { role: "Accounts", permissions: ["Sales", "Investments", "Reports", "Tax"] },
   ],
   logoText: "TJ",
+  team: [
+    { name: "Sneh Pandya", email: "snehbeta@gmail.com", role: "Owner" },
+    { name: "Trishul Manager", email: "manager@trishuljewels.com", role: "Manager" },
+    { name: "Trishul Sales", email: "sales@trishuljewels.com", role: "Sales Executive" },
+  ],
 };
 
 let initPromise: Promise<void> | null = null;

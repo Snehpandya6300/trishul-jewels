@@ -136,4 +136,11 @@ export type Settings = {
   purityRates: Record<string, number>;
   rolePermissions: { role: string; permissions: string[] }[];
   logoText: string;
+  team: TeamMember[];
+};
+
+export type TeamMember = {
+  name: string;
+  email: string;
+  role: string;
 };

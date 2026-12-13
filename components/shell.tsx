@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useApi } from "@/lib/client";
 import { cls, inr } from "@/lib/format";
+import type { Settings } from "@/lib/types";
 
 const NAV = [
   { group: "Overview", items: [{ href: "/", label: "Dashboard", icon: LayoutDashboard }] },
@@ -66,6 +67,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const { data } = useApi<RatesResponse>("/api/gold-rates?limit=2");
+  const { data: settingsData } = useApi<{ settings: Settings }>("/api/settings");
+  const profile = settingsData?.settings;
+  const ownerName = profile?.ownerName?.trim() || "Sneh Pandya";
+  const ownerCity = profile?.address?.split(",")[0]?.trim() || "Ahmedabad";
+  const monogram = profile?.logoText?.trim() || "TJ";
+  const initials =
+    ownerName
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => word[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "TJ";
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   useEffect(() => setOpen(false), [pathname]);
@@ -79,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="flex h-full flex-col bg-ink text-white">
       <div className="flex items-center gap-3 px-5 pb-4 pt-5">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/50 bg-gradient-to-br from-[#2a241d] to-[#16130f] font-display text-base text-gold-soft">
-          AJ
+          {monogram}
         </div>
         <div className="min-w-0">
           <p className="truncate font-display text-[17px] leading-tight tracking-tight">Trishul Jewels</p>
@@ -147,11 +161,11 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="flex items-center gap-2.5 border-t border-white/10 px-4 py-3.5">
         <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-gold-soft to-gold text-[11px] font-bold text-ink">
-          AS
+          {initials}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[12px] font-semibold text-white/90">Aarav Soni</p>
-          <p className="truncate text-[10px] text-white/40">Owner · Mumbai</p>
+          <p className="truncate text-[12px] font-semibold text-white/90">{ownerName}</p>
+          <p className="truncate text-[10px] text-white/40">Owner · {ownerCity}</p>
         </div>
         <Link href="/settings" className="rounded-md p-1.5 text-white/40 transition hover:bg-white/10 hover:text-white" aria-label="Settings">
           <SettingsIcon className="h-3.5 w-3.5" />
@@ -232,7 +246,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 New sale
               </Link>
               <div className="flex h-8 w-8 items-center justify-center rounded-full border border-gold/40 bg-gold-light text-[10px] font-bold text-ink">
-                AS
+                {initials}
               </div>
             </div>
           </div>

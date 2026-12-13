@@ -13,7 +13,7 @@ export async function PUT(req: Request) {
     const current = await getSettingsRaw();
     const allowed = [
       "businessName", "tagline", "ownerName", "phone", "email", "address", "gstin", "currency",
-      "invoicePrefix", "invoiceTerms", "invoiceNotes", "makingChargeMode", "rolePermissions", "logoText", "purityRates",
+      "invoicePrefix", "invoiceTerms", "invoiceNotes", "makingChargeMode", "rolePermissions", "logoText", "purityRates", "team",
     ];
     const next: Record<string, unknown> = { ...current };
     for (const key of allowed) {

@@ -13,12 +13,13 @@ import {
   Percent,
   ReceiptText,
   Users,
+  UserPlus,
   DatabaseBackup,
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { api, confirmAction, downloadFile, toast, useApi } from "@/lib/client";
 import { cls, inr, today } from "@/lib/format";
-import type { Settings } from "@/lib/types";
+import type { Settings, TeamMember } from "@/lib/types";
 import { Badge, Card, ErrorNote, Field, PageHeader, SectionHead, Skeleton } from "@/components/ui";
 
 export default function SettingsPage() {
@@ -35,6 +36,29 @@ export default function SettingsPage() {
 
   function patch<K extends keyof Settings>(key: K, value: Settings[K]) {
     setForm((f) => (f ? { ...f, [key]: value } : f));
+    setDirty(true);
+  }
+
+  const team: TeamMember[] = form?.team ?? [];
+
+  function patchMember(index: number, key: keyof TeamMember, value: string) {
+    setForm((f) =>
+      f
+        ? { ...f, team: (f.team ?? []).map((member, i) => (i === index ? { ...member, [key]: value } : member)) }
+        : f
+    );
+    setDirty(true);
+  }
+
+  function addMember() {
+    setForm((f) =>
+      f ? { ...f, team: [...(f.team ?? []), { name: "", email: "", role: "Manager" }] } : f
+    );
+    setDirty(true);
+  }
+
+  function removeMember(index: number) {
+    setForm((f) => (f ? { ...f, team: (f.team ?? []).filter((_, i) => i !== index) } : f));
     setDirty(true);
   }
 
@@ -288,6 +312,46 @@ export default function SettingsPage() {
             </div>
             <p className="border-t border-line px-4 py-2.5 text-[10px] leading-relaxed text-muted">
               The signed-in owner can invite managers and sales executives from the team panel. Permissions are enforced module-wise.
+            </p>
+          </Card>
+
+          <Card className="p-4">
+            <SectionHead title="Team accounts" subtitle="Logins for your team — the owner account is the admin" action={<UserPlus className="h-4 w-4 text-gold-deep" />} />
+            <div className="mt-3 space-y-2">
+              {team.map((member, index) => (
+                <div key={index} className="rounded-xl border border-line p-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">Account {index + 1}</span>
+                    <Badge tone={member.role === "Owner" ? "dark" : "neutral"}>{member.role === "Owner" ? "Admin · Owner" : member.role}</Badge>
+                  </div>
+                  <div className="mt-2 space-y-1.5">
+                    <input className="input" value={member.name} placeholder="Full name" onChange={(e) => patchMember(index, "name", e.target.value)} />
+                    <input className="input" type="email" value={member.email} placeholder="name@email.com" onChange={(e) => patchMember(index, "email", e.target.value)} />
+                    <select
+                      className="input"
+                      value={member.role}
+                      disabled={member.role === "Owner"}
+                      onChange={(e) => patchMember(index, "role", e.target.value)}
+                    >
+                      <option value="Owner">Owner (admin)</option>
+                      <option value="Manager">Manager</option>
+                      <option value="Sales Executive">Sales Executive</option>
+                      <option value="Accounts">Accounts</option>
+                    </select>
+                  </div>
+                  {member.role !== "Owner" && (
+                    <button className="mt-1.5 text-[10px] font-semibold text-wine hover:underline" onClick={() => removeMember(index)}>
+                      Remove account
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button className="btn-ghost w-full justify-start" onClick={addMember}>
+                <UserPlus className="h-4 w-4" /> Add account
+              </button>
+            </div>
+            <p className="mt-2 text-[10px] leading-relaxed text-muted">
+              The owner account is the admin and cannot be removed. Other accounts get the access of their role.
             </p>
           </Card>
 
