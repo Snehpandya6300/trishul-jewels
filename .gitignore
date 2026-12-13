@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+build/
+data/*.db
+data/*.db-shm
+data/*.db-wal
+.DS_Store
+*.log
+.env*.local
+/freebuff-sites-build/
+/.open-next/
+/.wrangler/
+*.tsbuildinfo

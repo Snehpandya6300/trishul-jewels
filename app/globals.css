@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --sand: #f7f4ee;
+  --ink: #16130f;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body {
+  background: var(--sand);
+  color: var(--ink);
+}
+
+body {
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: #e8d7b4;
+  color: #16130f;
+}
+
+/* thin, elegant scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #d9d0bf transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #ddd3c1;
+  border-radius: 99px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl2 border border-line bg-white shadow-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn border-ink bg-ink px-4 py-2.5 text-white hover:bg-[#2a241d] hover:shadow-lift;
+  }
+  .btn-gold {
+    @apply btn border-gold bg-gold px-4 py-2.5 text-white hover:bg-gold-deep;
+  }
+  .btn-ghost {
+    @apply btn border-line bg-white px-4 py-2.5 text-ink hover:border-ink/30 hover:bg-sand;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-gold focus:ring-4 focus:ring-gold/10;
+  }
+  .label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold;
+  }
+  .th {
+    @apply px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-muted;
+  }
+  .td {
+    @apply px-4 py-3.5 text-sm text-ink;
+  }
+  .page-title {
+    @apply font-display text-[28px] leading-tight tracking-[-0.01em] md:text-[34px];
+  }
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.22em] text-gold;
+  }
+}
+
+.gold-rule {
+  background: linear-gradient(90deg, transparent, #c9ab72, transparent);
+  height: 1px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0ebe1 25%, #f8f5ef 37%, #f0ebe1 63%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+/* printable invoices and tags */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 12mm;
+  }
+}
