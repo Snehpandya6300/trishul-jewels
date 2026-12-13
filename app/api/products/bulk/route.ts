@@ -55,6 +55,9 @@ export async function POST(req: Request) {
     let updated = 0;
     let skipped = 0;
     const statements: SqlStatement[] = [];
+    const idRow = await db.get<{ m: number }>("SELECT COALESCE(MAX(id),0) AS m FROM products");
+    let nextProductId = Number(idRow?.m ?? 0);
+    const usedSkus = new Set<string>();
 
     for (const raw of rows) {
       const record: Record<string, unknown> = {};
@@ -103,9 +106,23 @@ export async function POST(req: Request) {
         });
         updated += 1;
       } else {
-        if (!sku || (await db.get("SELECT 1 FROM products WHERE sku = ?", [sku]))) sku = await nextSku(category, purity);
-        const maxRow = await db.get<{ m: number }>("SELECT COALESCE(MAX(id),0) AS m FROM products");
-        const newId = Number(maxRow?.m ?? 0) + 1;
+        if (!sku || usedSkus.has(sku) || (await db.get("SELECT 1 FROM products WHERE sku = ?", [sku]))) {
+          // Rows are written after this loop, so COUNT(*) cannot see earlier
+          // rows of the same file — step the number forward by hand.
+          const base = await nextSku(category, purity);
+          const cut = base.lastIndexOf("-");
+          const head = base.slice(0, cut);
+          const start = Number(base.slice(cut + 1)) || 1;
+          let bump = 0;
+          sku = base;
+          while (usedSkus.has(sku) || (await db.get("SELECT 1 FROM products WHERE sku = ?", [sku]))) {
+            bump += 1;
+            sku = `${head}-${start + bump}`;
+          }
+          usedSkus.add(sku);
+        }
+        nextProductId += 1;
+        const newId = nextProductId;
         statements.push({
           sql: `INSERT INTO products (id, sku, name, category, type, purity, images, gross_weight, net_gold_weight, stone_weight, diamond_weight,
               making_charges, making_type, wastage_pct, diamond_rate, stone_cost, mrp, selling_price, purchase_price, stock_qty, status, date_added, notes)
