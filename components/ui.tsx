@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { AlertCircle, CheckCircle2, Info, X, UploadCloud, ImagePlus, Search, Loader2 } from "lucide-react";
 import { cls } from "@/lib/format";
 import { fileToDataUrl, toast, type ToastKind } from "@/lib/client";
@@ -201,10 +202,12 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
   const widths = { sm: "max-w-md", md: "max-w-2xl", lg: "max-w-4xl", xl: "max-w-6xl" };
 
-  return (
+  // Render the popup on document.body so page animations (which keep a
+  // transform on the page wrapper) cannot push it off screen.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 md:items-center md:p-6">
       <div className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]" onClick={onClose} />
       <div
@@ -230,7 +233,8 @@ export function Modal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
