@@ -54,12 +54,14 @@ export default function CatalogPage() {
     setImageIndex(0);
   }
 
+  const publicLink = typeof window !== "undefined" ? `${window.location.origin}/share/catalog` : "/share/catalog";
+
   async function copyShareLink() {
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      toast("Shareable catalog link copied to clipboard.");
+      await navigator.clipboard.writeText(publicLink);
+      toast("Public catalog link copied. Anyone with this link can view it.");
     } catch {
-      toast("Copy the URL from your browser to share this catalog.", "info");
+      toast(`Copy this link to share the catalog: ${publicLink}`, "info");
     }
   }
 
@@ -425,9 +427,12 @@ export default function CatalogPage() {
       >
         <div className="space-y-4">
           <div className="rounded-xl border border-line bg-sand/60 p-3">
-            <p className="text-[10px] uppercase tracking-[0.14em] text-muted">Live catalog link</p>
-            <p className="mt-1 break-all text-[12px] font-medium">{typeof window !== "undefined" ? window.location.href : "/catalog"}</p>
+            <p className="text-[10px] uppercase tracking-[0.14em] text-muted">Public catalog link (no passcode needed)</p>
+            <p className="mt-1 break-all text-[12px] font-medium">{publicLink}</p>
           </div>
+          <p className="text-[11px] leading-relaxed text-muted">
+            This public link shows only pieces that are in stock: photo, name, category, purity and selling price. It does not show purchase price, stock count, customers, sales or any other data.
+          </p>
           <div className="grid gap-2 sm:grid-cols-2">
             <Link href="/catalog/tags" className="btn-ghost justify-start"><QrCode className="h-4 w-4" /> Printable QR tags</Link>
             <button className="btn-ghost justify-start" onClick={() => window.print()}><Printer className="h-4 w-4" /> Print this view</button>
