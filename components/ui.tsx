@@ -209,21 +209,26 @@ export function Modal({
       <div className="absolute inset-0 bg-ink/45 backdrop-blur-[2px]" onClick={onClose} />
       <div
         className={cls(
-          "relative z-10 flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-white shadow-lift md:rounded-2xl",
+          "relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-white shadow-lift md:max-h-[90vh] md:rounded-2xl",
           widths[size]
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-          <div>
-            <h3 className="font-display text-xl tracking-tight">{title}</h3>
-            {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}
+        <div className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-line md:hidden" />
+        <div className="flex items-start justify-between gap-3 border-b border-line px-4 pb-3.5 pt-3 sm:px-5 sm:pb-4 sm:pt-4">
+          <div className="min-w-0">
+            <h3 className="font-display text-lg tracking-tight sm:text-xl">{title}</h3>
+            {description && <p className="mt-0.5 text-[11.5px] leading-snug text-muted sm:text-xs">{description}</p>}
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-muted transition hover:bg-sand hover:text-ink" aria-label="Close">
+          <button onClick={onClose} className="-mr-1 shrink-0 rounded-lg p-2 text-muted transition hover:bg-sand hover:text-ink" aria-label="Close">
             <X className="h-4 w-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-sand/60 px-5 py-3">{footer}</div>}
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
+        {footer && (
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line bg-sand/60 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-5">
+            {footer}
+          </div>
+        )}
       </div>
     </div>
   );

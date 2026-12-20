@@ -337,12 +337,12 @@ function NewSaleModal({ open, onClose, onSaved }: { open: boolean; onClose: () =
       description="Multiple pieces, one invoice — inventory and profit update automatically."
       footer={
         <>
-          <div className="mr-auto text-left">
+          <div className="flex w-full items-center justify-between text-left sm:mr-auto sm:block sm:w-auto">
             <p className="text-[10px] uppercase tracking-[0.12em] text-muted">Invoice total</p>
             <p className="font-display text-xl">{inr(total)}</p>
           </div>
-          <button className="btn-ghost" onClick={onClose}>Cancel</button>
-          <button className="btn-primary" onClick={submit} disabled={saving}>{saving ? "Saving…" : "Record sale"}</button>
+          <button className="btn-ghost flex-1 sm:flex-none" onClick={onClose}>Cancel</button>
+          <button className="btn-primary flex-1 sm:flex-none" onClick={submit} disabled={saving}>{saving ? "Saving…" : "Record sale"}</button>
         </>
       }
     >
@@ -391,9 +391,9 @@ function NewSaleModal({ open, onClose, onSaved }: { open: boolean; onClose: () =
         </div>
 
         <div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <SectionHead title="Jewellery pieces" subtitle="Prices default to the live computed selling price — adjust as negotiated" />
-            <button className="btn-ghost btn-sm" onClick={addLine}><Plus className="h-3.5 w-3.5" /> Add item</button>
+            <button className="btn-ghost btn-sm whitespace-nowrap" onClick={addLine}><Plus className="h-3.5 w-3.5" /> Add item</button>
           </div>
 
           <div className="mt-2.5 space-y-2">
@@ -406,50 +406,51 @@ function NewSaleModal({ open, onClose, onSaved }: { open: boolean; onClose: () =
             {lines.map((line) => {
               const product = productsData?.products.find((p) => p.id === line.product_id);
               return (
-                <div key={line.key} className="rounded-xl border border-line p-2.5">
-                  <div className="flex flex-wrap items-end gap-2">
-                    <div className="flex min-w-[180px] flex-1 items-center gap-2">
-                      {product && <Thumb src={product.images[0]} alt={product.name} className="h-11 w-11 shrink-0" />}
-                      <div className="min-w-0 flex-1">
-                        <select
-                          className="input px-2 py-1.5 text-[11.5px]"
-                          value={line.product_id}
-                          onChange={(e) => updateLine(line.key, { product_id: Number(e.target.value) })}
-                        >
-                          {inStock.map((p) => (
-                            <option key={p.id} value={p.id}>{p.sku} — {p.name} ({p.stock_qty} left)</option>
-                          ))}
-                        </select>
-                        <p className="mt-1 text-[10px] text-muted">
-                          {product
-                            ? `${product.purity}${product.net_gold_weight > 0 ? ` · ${gm(product.net_gold_weight)}` : " · per piece"} · cost ${inr(product.purchase_price)}`
-                            : ""}
-                        </p>
-                      </div>
+                <div key={line.key} className="rounded-xl border border-line bg-white p-3">
+                  <div className="flex items-start gap-2.5">
+                    {product && <Thumb src={product.images[0]} alt={product.name} className="h-11 w-11 shrink-0" />}
+                    <div className="min-w-0 flex-1">
+                      <select
+                        className="input px-2.5 py-2 text-[13px] sm:px-2 sm:py-1.5 sm:text-[11.5px]"
+                        value={line.product_id}
+                        onChange={(e) => updateLine(line.key, { product_id: Number(e.target.value) })}
+                      >
+                        {inStock.map((p) => (
+                          <option key={p.id} value={p.id}>{p.sku} — {p.name} ({p.stock_qty} left)</option>
+                        ))}
+                      </select>
+                      <p className="mt-1 text-[10px] leading-snug text-muted">
+                        {product
+                          ? `${product.purity}${product.net_gold_weight > 0 ? ` · ${gm(product.net_gold_weight)}` : " · per piece"} · cost ${inr(product.purchase_price)}`
+                          : ""}
+                      </p>
                     </div>
-                    <Field label="Qty" className="w-16">
+                    <button className="shrink-0 rounded-lg p-2 text-muted hover:bg-red-50 hover:text-wine" onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))} aria-label="Remove line">
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="mt-2.5 grid grid-cols-3 gap-2">
+                    <Field label="Qty">
                       <input
                         type="number"
+                        inputMode="numeric"
                         min="1"
                         max={line.stock}
-                        className="input px-2 py-1.5"
+                        className="input px-2.5 py-2 sm:px-2 sm:py-1.5"
                         value={line.qty}
                         onChange={(e) => updateLine(line.key, { qty: Math.max(1, Math.min(line.stock, Number(e.target.value) || 1)) })}
                       />
                     </Field>
-                    <Field label="Price (₹)" className="w-28">
-                      <input type="number" className="input px-2 py-1.5" value={line.selling_price} onChange={(e) => updateLine(line.key, { selling_price: Number(e.target.value) || 0 })} />
+                    <Field label="Price (₹)">
+                      <input type="number" inputMode="numeric" className="input px-2.5 py-2 sm:px-2 sm:py-1.5" value={line.selling_price} onChange={(e) => updateLine(line.key, { selling_price: Number(e.target.value) || 0 })} />
                     </Field>
-                    <Field label="Discount (₹)" className="w-24">
-                      <input type="number" className="input px-2 py-1.5" value={line.discount} onChange={(e) => updateLine(line.key, { discount: Number(e.target.value) || 0 })} />
+                    <Field label="Discount (₹)">
+                      <input type="number" inputMode="numeric" className="input px-2.5 py-2 sm:px-2 sm:py-1.5" value={line.discount} onChange={(e) => updateLine(line.key, { discount: Number(e.target.value) || 0 })} />
                     </Field>
-                    <div className="w-24 pb-2 text-right">
-                      <p className="text-[9px] uppercase tracking-[0.12em] text-muted">Line total</p>
-                      <p className="text-[12px] font-bold">{inr(line.selling_price * line.qty - line.discount)}</p>
-                    </div>
-                    <button className="mb-1 rounded-lg p-1.5 text-muted hover:bg-red-50 hover:text-wine" onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))} aria-label="Remove line">
-                      <X className="h-3.5 w-3.5" />
-                    </button>
+                  </div>
+                  <div className="mt-2 flex items-center justify-between border-t border-line pt-2">
+                    <span className="text-[10px] uppercase tracking-[0.12em] text-muted">Line total</span>
+                    <span className="text-[13px] font-bold">{inr(line.selling_price * line.qty - line.discount)}</span>
                   </div>
                 </div>
               );
@@ -461,15 +462,15 @@ function NewSaleModal({ open, onClose, onSaved }: { open: boolean; onClose: () =
           <Field label="Invoice notes">
             <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Gift wrapping, delivery, remarks…" />
           </Field>
-          <div className="rounded-xl border border-line bg-sand/60 p-3">
+          <div className="rounded-xl border border-line bg-sand/60 p-3.5">
             <div className="flex justify-between text-[11px]"><span className="text-muted">Items net</span><span>{inr(itemNet)}</span></div>
-            <div className="mt-1.5 flex items-center justify-between text-[11px]">
+            <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
               <span className="text-muted">Invoice discount</span>
-              <input type="number" className="w-20 rounded border border-line bg-white px-1.5 py-0.5 text-right text-[11px]" value={discount} onChange={(e) => setDiscount(e.target.value)} />
+              <input type="number" inputMode="numeric" className="w-24 rounded-lg border border-line bg-white px-2 py-1.5 text-right text-[13px] sm:w-20 sm:rounded sm:px-1.5 sm:py-0.5 sm:text-[11px]" value={discount} onChange={(e) => setDiscount(e.target.value)} />
             </div>
-            <div className="mt-1.5 flex items-center justify-between text-[11px]">
+            <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
               <span className="text-muted">GST %</span>
-              <input type="number" step="0.1" className="w-20 rounded border border-line bg-white px-1.5 py-0.5 text-right text-[11px]" value={gstPct} onChange={(e) => setGstPct(e.target.value)} />
+              <input type="number" inputMode="decimal" step="0.1" className="w-24 rounded-lg border border-line bg-white px-2 py-1.5 text-right text-[13px] sm:w-20 sm:rounded sm:px-1.5 sm:py-0.5 sm:text-[11px]" value={gstPct} onChange={(e) => setGstPct(e.target.value)} />
             </div>
             <div className="mt-1.5 flex justify-between text-[11px]"><span className="text-muted">GST amount</span><span>{inr(gstAmount)}</span></div>
             <div className="mt-2 flex justify-between border-t border-line pt-2 text-[12px] font-bold"><span>Invoice total</span><span>{inr(total)}</span></div>
